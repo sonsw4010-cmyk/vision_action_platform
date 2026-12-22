@@ -20,9 +20,10 @@ static_collected/
 ai_service/models/*.pt
 ai_service/models/*.joblib
 
-# OS files
+# OS & IDE files
 .DS_Store
 Thumbs.db
+.vscode/
 
 *.sqlite3
 db.sqlite3
