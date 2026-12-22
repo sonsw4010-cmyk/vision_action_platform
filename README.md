@@ -1,7 +1,24 @@
-# Vision AI 동작 추론 자율 플랫폼 (Vision Action Platform)
+# Vision Action Platform — 17종 동작·이상행동 추론 웹 플랫폼
 
-> **교과10 자세추정 및 동작분석 최종 프로젝트**  
-> 영상 파일 및 실시간 IP Webcam 스트림에서 사람의 다중 관절(YOLO Pose)을 추출하고, 30-Step 시퀀스 및 운동학 요약 특징(총 1,226차원 Feature)로 변환하여 17개 이상 행동 및 일상 동작을 실시간 추론·시각화하는 엔드투엔드 AI 웹 서비스입니다.
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![YOLO11](https://img.shields.io/badge/Ultralytics-YOLO11_Pose-0052FF)
+![Django](https://img.shields.io/badge/Django%20%2F%20DRF-092E20?logo=django&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Celery](https://img.shields.io/badge/Celery%20%2B%20Redis-DC382D?logo=redis&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker%20Compose-5%20Services-2496ED?logo=docker&logoColor=white)
+
+> 영상 파일 업로드 및 실시간 IP Webcam 스트림에서 사람의 다중 관절(`YOLOv11 Pose`)을 추출하고, 30-Step 정규화 시퀀스 + 운동학 요약 특징(**1,226차원**)으로 변환해 **17종 일상 동작 및 이상행동을 비동기 추론·스켈레톤 합성·시각화**하는 End-to-End AI 웹 서비스입니다.
+
+## 📊 핵심 성과 요약
+
+| 항목 | 수치 / 구현 내용 |
+| :--- | :--- |
+| **Unseen Subject LOSO 정확도** | **85.1%** (Macro F1 **0.851**, 측면 T02 테스트 **88.24%**) |
+| **특징 공학 & 학습 데이터** | 30-Step 정규화 관절 시퀀스 + 86-D 운동학 요약(**1,226-D**), 원본 255 클립 → 증강 **2,940 클립** |
+| **비동기 마이크로서비스** | **Docker Compose 5개 서비스** (`Django/DRF`, `FastAPI`, `Celery Worker`, `Redis`, `PostgreSQL`) |
+| **보안 & 장애 대응** | 사설망 IP 제한 정책으로 **SSRF 사전 차단**, 카메라 미연결 시 크래시 없이 `FAILURE` 안전 기록 |
+| **결과 시각화** | 17개 관절 스켈레톤 합성 영상 재생·다운로드(`annotator.py`) + **Chart.js 관리자 모니터링 대시보드** |
 
 ---
 
@@ -87,7 +104,7 @@ flowchart TD
     subgraph S4 [4. ai_service: FastAPI - Port 8001]
         FastAPI[FastAPI AI Server]
         YOLO[YOLOv11 Pose Tracker]
-        FeatureEng[30-Step 정규화 1140-D]
+        FeatureEng[30-Step 정규화 + 운동학 1,226-D]
         RFModel[Random Forest 17개 동작 모델]
     end
 
@@ -285,3 +302,11 @@ sequenceDiagram
   - 4대 KPI 카드: 총 분석 요청 건수, 성공률(%), 검출된 총 사람 수, 평균 예측 신뢰도
   - Chart.js 시각화: 17개 동작별 분포 도넛 차트(한글 동작 라벨 표시), 입력 방식별(업로드 vs IP웹캠) 비율 막대 차트
   - 실시간 최근 작업 통합 테이블 목록 제공
+
+---
+
+## 8. 한계 및 개선 방향
+
+- **데이터 일반화 범위:** 원본 클립 255개를 시점·속도·운동학 증강(2,940 클립)으로 확장해 학습했기 때문에, 다양한 조명·실외 배경·극단적 카메라 각도에 대한 추가 도메인 검증이 필요합니다.
+- **장시간·다중 인원 처리 부하:** 다수 인원이 동시에 등장하는 장시간 영상에서 프레임 단위 스켈레톤 렌더링(`annotator.py`) 부하가 증가할 수 있어, 향후 배치 추론·GPU 가속 인코딩 또는 멀티 워커 분산 처리로 확장할 수 있습니다.
+- **실시간 스트리밍 확장:** 현재 IP Webcam은 8초 단위 수집 후 비동기 분석하는 방식이며, WebRTC/RTSP 기반 저지연 연속 추론 파이프라인으로 고도화할 여지가 있습니다.
