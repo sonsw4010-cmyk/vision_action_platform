@@ -14,8 +14,17 @@ def get_annotator_model():
     global _annotator_pose_model, _annotator_device
     if _annotator_pose_model is None:
         _annotator_device = 0 if torch.cuda.is_available() else "cpu"
-        m11_path = (Path(__file__).resolve().parents[2] / "ai_service" / "models" / "yolo11m-pose.pt")
-        model_file = str(m11_path) if m11_path.exists() else "yolov8n-pose.pt"
+        env_model = os.getenv("POSE_MODEL_PATH", "").strip()
+        m11_path = Path(__file__).resolve().parents[2] / "ai_service" / "models" / "yolo11m-pose.pt"
+        v8n_path = Path(__file__).resolve().parents[1] / "yolov8n-pose.pt"
+        if env_model and Path(env_model).exists():
+            model_file = env_model
+        elif m11_path.exists():
+            model_file = str(m11_path)
+        elif v8n_path.exists():
+            model_file = str(v8n_path)
+        else:
+            model_file = "yolov8n-pose.pt"
         _annotator_pose_model = YOLO(model_file)
     return _annotator_pose_model, _annotator_device
 
@@ -90,8 +99,8 @@ SKELETON_EDGES = [
 
 def create_annotated_video(input_path: str, output_path: str, predictions_map: dict = None) -> str:
     """
-    AI 추론 파이프라인과 동일한 YOLO11m-Pose + ByteTrack + 자동 회전 보정 + 의자 오검출 필터를 사용하여
-    모든 프레임에 정확한 관절 스켈레톤과 동작 예측 라벨을 렌더링합니다.
+    YOLO-Pose(Docker 기본 backend/yolov8n-pose.pt, 로컬 실행 또는 POSE_MODEL_PATH 지정 시 yolo11m-pose.pt) +
+    ByteTrack + 자동 회전 보정 + 의자 오검출 필터를 사용하여 모든 프레임에 관절 스켈레톤과 동작 예측 라벨을 렌더링합니다.
     """
     if not os.path.exists(input_path):
         raise FileNotFoundError(f"입력 영상을 찾을 수 없습니다: {input_path}")

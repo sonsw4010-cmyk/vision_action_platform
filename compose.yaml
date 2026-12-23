@@ -61,6 +61,7 @@ services:
       - PYTHONUNBUFFERED=1
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-django-insecure-key-vision-action-2026}
       - DEBUG=${DEBUG:-True}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0}
       - DB_ENGINE=django.db.backends.postgresql
       - DB_NAME=${DB_NAME:-vision_action_db}
       - DB_USER=${DB_USER:-user1}
@@ -92,6 +93,7 @@ services:
       - PYTHONUNBUFFERED=1
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-django-insecure-key-vision-action-2026}
       - DEBUG=${DEBUG:-True}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0}
       - DB_ENGINE=django.db.backends.postgresql
       - DB_NAME=${DB_NAME:-vision_action_db}
       - DB_USER=${DB_USER:-user1}

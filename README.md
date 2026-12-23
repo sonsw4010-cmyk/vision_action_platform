@@ -24,7 +24,7 @@
 
 ## 1. 프로젝트 소개
 
-본 플랫폼은 무인 매장, 작업장, 공공장소 등에서 발생하는 사람의 다양한 행동과 이상 징후를 Vision AI 기술로 자동 감지하고 관리자에게 신속히 전달하기 위해 개발된 시스템입니다. 
+본 플랫폼은 무인 매장, 작업장, 공공장소 등에서 발생하는 사람의 다양한 행동과 이상 징후를 Vision AI 기술로 자동 감지하고 관리자에게 신속히 전달하기 위해 **6인 팀이 공동 개발한 프로젝트**입니다. 팀원들과 함께 17종 동작 모션 캡처 데이터 촬영부터 AI 모델 학습, Django/FastAPI 비동기 서빙 및 웹 시각화 기능까지 공동으로 구현했습니다.
 
 사용자는 **사전 녹화된 영상 파일 업로드** 방식과 **스마트폰 IP Webcam 실시간 스트리밍** 방식의 두 가지 입력을 통해 손쉽게 분석을 요청할 수 있습니다. 
 
@@ -47,7 +47,7 @@ cp .env.example .env
   - `rf_action_motion_capture_full.joblib` (17개 동작 Random Forest 모델)
   - `yolo11m-pose.pt` (YOLOv11 Pose 추정 모델)
   - `rf_feature_columns.json`, `rf_training_info.json`
-- **Django 및 Celery 실시간 시각화 모델**: `yolov8n-pose.pt` (루트 디렉터리)
+- **Django 및 Celery 스켈레톤 시각화 모델**: `backend/yolov8n-pose.pt` (Docker 컨테이너 `/app/yolov8n-pose.pt` 기본 사용; 로컬 통합 실행 또는 `POSE_MODEL_PATH` 환경변수 지정 시 `ai_service/models/yolo11m-pose.pt` 사용 가능)
 
 ### 3) Docker Compose 통합 빌드 및 백그라운드 실행
 ```bash
@@ -236,7 +236,7 @@ sequenceDiagram
 ### 1) 사용한 AI 모델 및 파일 규격
 - **자세 추정(Pose) 모델**: `yolo11m-pose.pt` (YOLOv11 Pose 추정기, COCO 17개 관절 추출)
 - **동작 분류(Action) 모델**: `rf_action_motion_capture_full.joblib` (Random Forest 분류기, 1,000 Trees, 각도 불변 정규화 및 1,226차원 운동학 특징 적용)
-- **실시간 화면 시각화 모델**: `yolov8n-pose.pt` (초경량 실시간 스켈레톤 오버레이용)
+- **실시간·합성 스켈레톤 시각화 모델**: `backend/yolov8n-pose.pt` (Docker 컨테이너 기본 경량 모델, 로컬 통합 실행·`POSE_MODEL_PATH` 설정 시 `yolo11m-pose.pt` 지원)
 
 ### 2) 지원하는 17개 동작 클래스
 우리 팀이 직접 촬영 및 모션 캡처하여 학습시킨 17개 동작을 식별합니다:

@@ -14,9 +14,13 @@ SECRET_KEY = os.getenv(
     "django-insecure-vision-action-platform-default-key-for-development"
 )
 
-DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes")
+DEBUG = os.getenv("DEBUG", os.getenv("DJANGO_DEBUG", "True")).lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,0.0.0.0").split(",")
+    if h.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -64,18 +68,18 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# 데이터베이스 설정 (PostgreSQL 우선, 로컬 단독 실행 시 SQLite 자동 지원)
-USE_POSTGRES = os.getenv("USE_POSTGRES", "False").lower() in ("true", "1")
+# 데이터베이스 설정 (compose.yaml · .env 의 DB_* 사용, DB_ENGINE 이 없으면 SQLite 로 단독 실행)
+DB_ENGINE = os.getenv("DB_ENGINE", "django.db.backends.sqlite3")
 
-if USE_POSTGRES:
+if DB_ENGINE == "django.db.backends.postgresql":
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.getenv("POSTGRES_DB", "vision_action_db"),
-            "USER": os.getenv("POSTGRES_USER", "vision_user"),
-            "PASSWORD": os.getenv("POSTGRES_PASSWORD", "vision_pass"),
-            "HOST": os.getenv("POSTGRES_HOST", "localhost"),
-            "PORT": os.getenv("POSTGRES_PORT", "5432"),
+            "ENGINE": DB_ENGINE,
+            "NAME": os.getenv("DB_NAME", "vision_action_db"),
+            "USER": os.getenv("DB_USER", "user1"),
+            "PASSWORD": os.getenv("DB_PASSWORD", "password1234"),
+            "HOST": os.getenv("DB_HOST", "localhost"),
+            "PORT": os.getenv("DB_PORT", "5432"),
         }
     }
 else:

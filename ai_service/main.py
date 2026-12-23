@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Vision Action AI Service",
-    description="YOLO Pose 및 Random Forest 기반 동작 추론 서비스 (교안 6개 동작 기준)",
+    description="YOLO Pose 및 Random Forest 기반 동작 추론 서비스 (17개 동작 기준)",
     version="1.0.0",
     lifespan=lifespan,
 )

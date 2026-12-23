@@ -218,9 +218,21 @@ _pose_model = None
 def get_pose_model():
     global _pose_model
     if _pose_model is None:
+        import os
         from pathlib import Path
-        m11 = (Path(__file__).resolve().parents[2] / 'ai_service' / 'models' / 'yolo11m-pose.pt')
-        _pose_model = YOLO(str(m11) if m11.exists() else 'yolov8n-pose.pt')
+
+        env_model = os.getenv("POSE_MODEL_PATH", "").strip()
+        m11 = Path(__file__).resolve().parents[2] / "ai_service" / "models" / "yolo11m-pose.pt"
+        v8n = Path(__file__).resolve().parents[1] / "yolov8n-pose.pt"
+        if env_model and Path(env_model).exists():
+            model_path = env_model
+        elif m11.exists():
+            model_path = str(m11)
+        elif v8n.exists():
+            model_path = str(v8n)
+        else:
+            model_path = "yolov8n-pose.pt"
+        _pose_model = YOLO(model_path)
     return _pose_model
 
 @login_required
@@ -229,10 +241,19 @@ def camera_stream_proxy(request):
     IP Webcam 실시간 영상에 YOLO-Pose 스켈레톤(관절+뼈대)을 합성하여 초경량 고속 중계하는 뷰
     - 480px 경량 리사이즈 및 품질 60 압축으로 Wi-Fi 지연 및 끊김 완전 해소
     """
+    from .serializers import validate_allowed_camera_url
+
     camera_url = request.GET.get("url", "").strip()
     skeleton = request.GET.get("skeleton", "1") == "1"
     if not camera_url:
         return HttpResponseBadRequest("카메라 URL이 누락되었습니다.")
+
+    try:
+        validate_allowed_camera_url(camera_url)
+    except Exception as e:
+        detail = getattr(e, "detail", None)
+        msg = str(detail[0]) if isinstance(detail, list) and detail else str(e)
+        return HttpResponseBadRequest(msg)
 
     import cv2
     import time
